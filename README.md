@@ -23,7 +23,80 @@
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+NestJS backend for products/orders APIs and a RAG-powered AI chatbot (Ollama + Qdrant) for the React Native mobile app.
+
+## Local RAG development
+
+### 1. Environment
+
+```bash
+cp .env.example .env
+# Edit .env with your MySQL credentials
+```
+
+### 2. Start Qdrant and Ollama
+
+```bash
+npm run docker:up
+```
+
+### 3. Pull Ollama models (first time only)
+
+```bash
+npm run ollama:pull
+```
+
+Or manually:
+
+```bash
+docker compose exec ollama ollama pull llama3.2
+docker compose exec ollama ollama pull nomic-embed-text
+```
+
+### 4. Run the API
+
+```bash
+npm install
+npm run start:dev
+```
+
+### 5. Verify services
+
+```bash
+curl http://localhost:3000/health
+```
+
+### 6. Seed database and ingest knowledge
+
+```bash
+npm run seed
+npm run ingest
+npm run ingest -- --force
+# or: curl -X POST http://localhost:3000/api/v1/admin/ingest
+# force re-index: curl -X POST "http://localhost:3000/api/v1/admin/ingest?force=true"
+```
+
+Set `INGESTION_ENABLED=true` in `.env` to enable the admin ingest endpoint.
+
+Expected when Qdrant and Ollama are running:
+
+```json
+{
+  "status": "ok",
+  "checks": {
+    "qdrant": { "status": "up" },
+    "ollama": { "status": "up" }
+  }
+}
+```
+
+If either service is down, `/health` returns HTTP 503 with `"status": "degraded"`.
+
+### Stop Docker services
+
+```bash
+npm run docker:down
+```
 
 ## Project setup
 
